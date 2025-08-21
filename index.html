@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skill Swap</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Login/Signup Page -->
+  <div class="auth-container" id="auth-container">
+    <h1>Skill Swap</h1>
+    <div class="auth-box">
+      <h2 id="auth-title">Login</h2>
+      <input type="text" id="username" placeholder="Username">
+      <input type="password" id="password" placeholder="Password">
+      <button onclick="login()">Login</button>
+      <p id="toggle-auth">Don't have an account? <a href="#" onclick="toggleAuth()">Sign Up</a></p>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="dashboard" id="dashboard" style="display: none;">
+    <div class="top-bar">
+      <div class="options">
+        <button class="teach-btn">Want to Teach</button>
+        <button class="learn-btn">Want to Learn</button>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search profiles...">
+      </div>
+      <div class="account-info">
+        <p><strong>Username:</strong> <span id="displayUser"></span></p>
+        <p><strong>Skills:</strong> Web Development, Teaching</p>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="profiles-section">
+      <h2>Available Profiles</h2>
+      <div id="profiles-list">
+        <div class="profile-card">
+          <h3>John Doe</h3>
+          <p><strong>Skills:</strong> Python, Data Science</p>
+          <button class="teach-opt">Want to Teach</button>
+          <button class="learn-opt">Want to Learn</button>
+        </div>
+        <div class="profile-card">
+          <h3>Jane Smith</h3>
+          <p><strong>Skills:</strong> Graphic Design, UI/UX</p>
+          <button class="teach-opt">Want to Teach</button>
+          <button class="learn-opt">Want to Learn</button>
+        </div>
+        <div class="profile-card">
+          <h3>Mike Johnson</h3>
+          <p><strong>Skills:</strong> Java, Spring Boot</p>
+          <button class="teach-opt">Want to Teach</button>
+          <button class="learn-opt">Want to Learn</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
