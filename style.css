@@ -1,129 +1,168 @@
-/* General Body */
-body {
-  font-family: Arial, sans-serif;
-  background: linear-gradient(to right, #36d1dc, #5b86e5);
-  margin: 0;
-  padding: 0;
+let isLogin = true;
+let teachSkills = [];
+let learnSkills = [];
+let userCoins = 0;
+
+function toggleAuth() {
+  const title = document.getElementById("auth-title");
+  const toggleText = document.getElementById("toggle-auth");
+  if (isLogin) {
+    title.textContent = "Sign Up";
+    toggleText.innerHTML = `Already have an account? <a href="#" onclick="toggleAuth()">Login</a>`;
+  } else {
+    title.textContent = "Login";
+    toggleText.innerHTML = `Don't have an account? <a href="#" onclick="toggleAuth()">Sign Up</a>`;
+  }
+  isLogin = !isLogin;
 }
 
-/* Auth Page */
-.auth-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100vh;
-  text-align: center;
+function login() {
+  const username = document.getElementById("username").value.trim();
+  if (!username) { alert("Please enter a username!"); return; }
+  document.getElementById("auth-container").style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+  document.getElementById("displayUser").textContent = username;
+  generateProfileLogo(username, "profileLogo");
+  userCoins = Math.floor(Math.random() * 500) + 50;
+  document.getElementById("userCoins").textContent = userCoins;
 }
 
-.auth-box {
-  background: #fff;
-  padding: 25px;
-  border-radius: 10px;
-  width: 300px;
-  box-shadow: 0px 6px 18px rgba(0,0,0,0.2);
+function logout() {
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("auth-container").style.display = "flex";
+  teachSkills = []; learnSkills = [];
+  document.getElementById("teachSkills").textContent = "None";
+  document.getElementById("learnSkills").textContent = "None";
+  document.getElementById("userCoins").textContent = "0";
+  document.getElementById("notif-list").innerHTML = "";
 }
 
-.auth-box input {
-  width: 90%;
-  padding: 10px;
-  margin: 10px 0;
-  border-radius: 6px;
-  border: 1px solid #ccc;
+function addSkill(type) {
+  const skill = prompt(`Enter a skill you want to ${type}:`);
+  if (!skill || !skill.trim()) return;
+  if (type === "teach") {
+    teachSkills.push(skill.trim());
+    document.getElementById("teachSkills").textContent = teachSkills.join(", ");
+  } else {
+    learnSkills.push(skill.trim());
+    document.getElementById("learnSkills").textContent = learnSkills.join(", ");
+  }
+  userCoins += 10; 
+  document.getElementById("userCoins").textContent = userCoins;
 }
 
-.auth-box button {
-  width: 100%;
-  padding: 10px;
-  background: #007bff;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
+function connect(name) {
+  const notifList = document.getElementById("notif-list");
+  const item = document.createElement("div");
+  item.className = "notif-item";
+  item.textContent = `Your request has been sent to ${name}`;
+  notifList.prepend(item);
+  userCoins += 5; 
+  document.getElementById("userCoins").textContent = userCoins;
 }
 
-.auth-box button:hover {
-  background: #0056b3;
+const firstNames = ["Arjun","Ananya","Vikram","Saanvi","Ishaan","Meera","Rohit","Priya","Karthik","Neha"];
+const lastNames  = ["Sharma","Reddy","Gupta","Iyer","Patel","Naidu","Rao","Khan","Das","Singh"];
+const techSkills = ["HTML","CSS","JavaScript","React","Python","Java","SQL","AWS","Docker","UI/UX"];
+
+function randomFrom(arr) { return arr[Math.floor(Math.random() * arr.length)] }
+function uniquePick(arr, nMin = 2, nMax = 3) {
+  const n = Math.floor(Math.random() * (nMax - nMin + 1)) + nMin;
+  const picked = new Set();
+  while (picked.size < n) picked.add(randomFrom(arr));
+  return Array.from(picked);
 }
 
-/* Dashboard */
-.dashboard {
-  background: #fff;
-  width: 95%;
-  max-width: 1200px;
-  margin: 20px auto;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.15);
+function generateProfiles(count = 500) {
+  const container = document.getElementById("profiles-list");
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < count; i++) {
+    const name = `${randomFrom(firstNames)} ${randomFrom(lastNames)}`;
+    const skills = uniquePick(techSkills, 2, 4);
+    const coins = Math.floor(Math.random() * 500) + 20;
+
+    const card = document.createElement("div");
+    card.className = "profile-card";
+
+    const head = document.createElement("div");
+    head.className = "profile-head";
+
+    const init = document.createElement("div");
+    init.className = "profile-initial";
+    styleBubble(init, name);
+
+    const h3 = document.createElement("h3");
+    h3.textContent = name;
+
+    head.appendChild(init);
+    head.appendChild(h3);
+
+    const p = document.createElement("p");
+    p.innerHTML = `<strong>Skills:</strong> ${skills.join(", ")}<br><strong>Swap Coins:</strong> ${coins}`;
+
+    const actions = document.createElement("div");
+    actions.className = "profile-actions";
+
+    const teachBtn = document.createElement("button");
+    teachBtn.className = "sm-btn teach";
+    teachBtn.textContent = "Want to Teach";
+    teachBtn.onclick = () => connect(name);
+
+    const learnBtn = document.createElement("button");
+    learnBtn.className = "sm-btn learn";
+    learnBtn.textContent = "Want to Learn";
+    learnBtn.onclick = () => connect(name);
+
+    const connectBtn = document.createElement("button");
+    connectBtn.className = "sm-btn connect";
+    connectBtn.textContent = "Connect";
+    connectBtn.onclick = () => connect(name);
+
+    actions.appendChild(teachBtn);
+    actions.appendChild(learnBtn);
+    actions.appendChild(connectBtn);
+
+    card.appendChild(head);
+    card.appendChild(p);
+    card.appendChild(actions);
+
+    frag.appendChild(card);
+  }
+  container.appendChild(frag);
 }
 
-.top-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
+function styleBubble(el, text) {
+  const colors = ["#FF6B6B","#4ECDC4","#FFD93D","#1A535C","#FF9F1C","#6A4C93"];
+  el.style.background = colors[Math.floor(Math.random()*colors.length)];
+  el.textContent = text[0].toUpperCase();
+  el.title = text;
 }
 
-.options button {
-  margin-right: 10px;
-  padding: 10px 15px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: bold;
-  color: #fff;
+function generateProfileLogo(text, elementId) {
+  const el = document.getElementById(elementId);
+  styleBubble(el, text);
 }
 
-.teach-btn { background: #28a745; }
-.learn-btn { background: #007bff; }
-
-.search-bar input {
-  padding: 10px;
-  border: 1px solid #aaa;
-  border-radius: 8px;
-  width: 250px;
+function setupSearch() {
+  const input = document.getElementById("searchInput");
+  const list = document.getElementById("profiles-list");
+  let timer = null;
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    const query = input.value.trim().toLowerCase();
+    timer = setTimeout(() => {
+      const cards = list.children;
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
+        const name = card.querySelector("h3").textContent.toLowerCase();
+        const skills = card.querySelector("p").textContent.toLowerCase();
+        card.style.display = (name.includes(query) || skills.includes(query)) ? "" : "none";
+      }
+    }, 80);
+  });
 }
 
-.account-info {
-  text-align: right;
-}
-
-.logout-btn {
-  margin-top: 8px;
-  padding: 8px 14px;
-  background: #ff4d4d;
-  border: none;
-  border-radius: 6px;
-  color: #fff;
-  cursor: pointer;
-}
-
-.profiles-section {
-  margin-top: 20px;
-}
-
-.profile-card {
-  background: #f7f7f7;
-  padding: 15px;
-  border-radius: 10px;
-  margin-bottom: 15px;
-  box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
-}
-
-.profile-card h3 {
-  margin: 0;
-  color: #333;
-}
-
-.profile-card button {
-  margin-top: 8px;
-  margin-right: 6px;
-  padding: 8px 12px;
-  border: none;
-  border-radius: 6px;
-  color: #fff;
-  cursor: pointer;
-}
-
-.teach-opt { background: #28a745; }
-.learn-opt { background: #007bff; }
+document.addEventListener("DOMContentLoaded", () => {
+  generateProfiles(500);
+  setupSearch();
+});
